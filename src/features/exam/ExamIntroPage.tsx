@@ -7,9 +7,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { selectExamSession, useExamStore } from '@/stores/examStore';
 
-const AGREEMENT = `DVA PREP PRACTICE CANDIDATE AGREEMENT (SIMULATION)
+const AGREEMENT = `CERT PREP PRACTICE CANDIDATE AGREEMENT (SIMULATION)
 
-This is a practice examination simulation provided by DVA Prep. It is NOT an official Amazon Web Services (AWS) certification exam and is NOT administered by Pearson VUE or AWS Training and Certification.
+This is a practice examination simulation provided by Cert Prep. It is NOT an official Amazon Web Services (AWS) certification exam and is NOT administered by Pearson VUE or AWS Training and Certification.
 
 By continuing, you acknowledge that:
 1. All questions and explanations are original practice content created for learning purposes.
@@ -18,7 +18,7 @@ By continuing, you acknowledge that:
 4. Results shown here do not constitute an official exam score and cannot be used for certification.
 5. You agree to treat the practice session seriously: work independently, avoid unauthorized aids, and use the timer as intended.
 
-DVA Prep is not affiliated with Amazon Web Services, Inc. AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates.
+Cert Prep is not affiliated with Amazon Web Services, Inc. AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates.
 
 If you do not agree, do not begin the practice exam.`;
 

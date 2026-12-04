@@ -1,4 +1,4 @@
-# DVA Prep
+# Cert Prep
 
 Original practice exams and a NestJS-inspired syllabus for **AWS Certified Developer – Associate (DVA-C02)**, plus unofficial predicted **DVA-C03**, **AWS Certified AI Practitioner (AIF-C01)**, and **Couchbase Associate Python Developer (CB130py)** practice.
 
@@ -87,4 +87,4 @@ Vite · React 18 · TypeScript (strict + `noUncheckedIndexedAccess`) · Zustand 
 
 ## License / trademark
 
-AWS, Couchbase, and related marks are trademarks of their respective owners. DVA Prep is an independent study project.
+AWS, Couchbase, and related marks are trademarks of their respective owners. Cert Prep is an independent study project.

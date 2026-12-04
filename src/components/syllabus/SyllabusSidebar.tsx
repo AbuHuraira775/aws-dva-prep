@@ -60,7 +60,7 @@ export function SyllabusSidebar() {
           <div key={domain} className="mb-3">
             <button
               type="button"
-              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold tracking-wide text-text-subtle uppercase hover:bg-surface-hover"
+              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold tracking-wide text-text uppercase hover:bg-surface-hover"
               onClick={() =>
                 setClosedDomains((s) => ({ ...s, [domain]: !s[domain] }))
               }
@@ -70,14 +70,14 @@ export function SyllabusSidebar() {
               <ChevronDown className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
             </button>
             {open && (
-              <ul className="mt-1 space-y-0.5">
+              <ul className="mt-1 space-y-0.5 border-l border-border ml-3 pl-2">
                 {services.map((service) => (
                   <li key={service.slug}>
                     <NavLink
                       to={`/syllabus/${service.slug}`}
                       className={({ isActive }) =>
                         cn(
-                          'block rounded-lg px-3 py-1.5 text-sm no-underline',
+                          'block rounded-lg px-2.5 py-1.5 text-xs no-underline',
                           isActive
                             ? 'bg-primary-soft font-medium text-primary'
                             : 'text-text-muted hover:bg-surface-hover hover:text-text',

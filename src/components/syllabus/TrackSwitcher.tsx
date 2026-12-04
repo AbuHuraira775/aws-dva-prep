@@ -34,7 +34,6 @@ export function TrackSwitcher({ className, compact = false }: TrackSwitcherProps
               compact ? 'min-w-0' : 'min-w-[9.5rem]',
             )}
           >
-            <div className="text-xs font-semibold uppercase tracking-wide">{meta.provider}</div>
             <div className="text-sm font-semibold">{meta.label}</div>
             {!compact && <div className="mt-1 text-xs opacity-80">{meta.blurb}</div>}
           </button>

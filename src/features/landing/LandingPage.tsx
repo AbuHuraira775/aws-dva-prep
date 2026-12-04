@@ -87,7 +87,7 @@ export function LandingPage() {
               transition={{ duration: 0.4 }}
               className="font-display text-4xl font-bold leading-tight text-text sm:text-5xl lg:text-6xl"
             >
-              <span className="block text-primary">DVA Prep</span>
+              <span className="block text-primary">Cert Prep</span>
               <span className="mt-3 block text-[0.72em] font-semibold text-text">
                 Practice for DVA, AI Practitioner, and Couchbase
               </span>
@@ -148,7 +148,7 @@ export function LandingPage() {
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <div className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">
             <Layers className="h-4 w-4" aria-hidden />
-            Why DVA Prep
+            Why Cert Prep
           </div>
           <h2 className="text-3xl font-bold sm:text-4xl">
             Everything you need to study like the exam

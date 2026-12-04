@@ -21,12 +21,12 @@ export function CodeBlock({ code, language, label }: CodeBlockProps) {
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-[#0b0b0e]">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2 text-xs text-text-muted">
+      <div className="flex items-center justify-between border-b border-white/15 px-4 py-2 text-xs text-[#ffffff]">
         <span>{label ?? language}</span>
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-surface-hover hover:text-text"
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[#ffffff] hover:bg-white/10"
         >
           {copied ? (
             <Check className="h-3.5 w-3.5 text-success" />

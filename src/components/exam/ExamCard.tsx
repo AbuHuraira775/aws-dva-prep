@@ -20,6 +20,12 @@ const difficultyTone = {
   hard: 'danger',
 } as const;
 
+const difficultyLabel = {
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+} as const;
+
 export function ExamCard({ exam, bestScore, attempts, status }: ExamCardProps) {
   const cta =
     status === 'in_progress' ? 'Resume' : status === 'completed' ? 'Review / Retake' : 'Start';
@@ -35,7 +41,7 @@ export function ExamCard({ exam, bestScore, attempts, status }: ExamCardProps) {
     <article className="card card-hover flex h-full flex-col p-5">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Badge tone={exam.unofficial ? 'aws' : 'primary'}>{exam.code}</Badge>
-        <Badge tone={difficultyTone[exam.difficulty]}>{exam.difficulty}</Badge>
+        <Badge tone={difficultyTone[exam.difficulty]}>{difficultyLabel[exam.difficulty]}</Badge>
         {exam.unofficial && <Badge tone="warning">Unofficial</Badge>}
       </div>
 
@@ -44,12 +50,12 @@ export function ExamCard({ exam, bestScore, attempts, status }: ExamCardProps) {
 
       <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-text-subtle">
         <div className="inline-flex items-center gap-1.5">
-          <HelpCircle className="h-3.5 w-3.5" aria-hidden />
           {exam.questionCount} questions
+          <HelpCircle className="h-3.5 w-3.5" aria-hidden />
         </div>
         <div className="inline-flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5" aria-hidden />
           {exam.durationMinutes} min
+          <Clock className="h-3.5 w-3.5" aria-hidden />
         </div>
         <div>Best score: {bestScore === null ? '—' : bestScore}</div>
         <div>Attempts: {attempts}</div>
@@ -72,7 +78,6 @@ export function ExamCard({ exam, bestScore, attempts, status }: ExamCardProps) {
         <Link to={href} className="no-underline">
           <Button
             variant={status === 'in_progress' ? 'secondary' : 'primary'}
-            className="px-4 py-2"
           >
             {status === 'in_progress' ? (
               <RotateCcw className="h-4 w-4" />

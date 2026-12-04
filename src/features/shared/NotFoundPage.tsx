@@ -7,7 +7,7 @@ export function NotFoundPage() {
       <p className="font-display text-7xl font-bold text-primary">404</p>
       <h1 className="mt-4 text-3xl font-bold">Page not found</h1>
       <p className="mt-3 max-w-md text-text-muted">
-        That route is not part of DVA Prep. Head back to the landing page or jump into the exam
+        That route is not part of Cert Prep. Head back to the landing page or jump into the exam
         library.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">

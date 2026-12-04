@@ -3,27 +3,28 @@ import { cn } from '@/lib/cn';
 
 interface LogoProps {
   className?: string;
-  compact?: boolean;
 }
 
-export function Logo({ className, compact = false }: LogoProps) {
+export function Logo({ className }: LogoProps) {
   return (
     <Link
       to="/"
       className={cn(
-        'inline-flex items-center gap-2 text-text no-underline hover:text-text focus-visible:rounded-md',
+        'inline-flex h-8 items-center gap-2 text-text no-underline hover:text-text focus-visible:rounded-md',
         className,
       )}
-      aria-label="DVA Prep home"
+      aria-label="Cert Prep home"
     >
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/40 bg-primary-soft font-display text-sm font-bold text-primary">
-        D
+      <img
+        src="/logo.png"
+        alt=""
+        width={28}
+        height={28}
+        className="h-8 w-8 shrink-0 object-contain dark:invert"
+      />
+      <span className="font-display text-lg font-bold leading-none tracking-tight">
+        Cert <span className="text-primary">Prep</span>
       </span>
-      {!compact && (
-        <span className="font-display text-lg font-bold tracking-tight">
-          DVA <span className="text-primary">Prep</span>
-        </span>
-      )}
     </Link>
   );
 }

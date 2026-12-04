@@ -54,7 +54,7 @@ export function Footer() {
 
       <div className="border-t border-border">
         <div className="container-page flex flex-col gap-2 py-4 text-xs text-text-subtle sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} DVA Prep. Original practice content.</span>
+          <span>© {new Date().getFullYear()} Cert Prep. Original practice content.</span>
           <span>Pass with confidence — study smart, not just harder.</span>
         </div>
       </div>

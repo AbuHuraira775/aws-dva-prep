@@ -11,6 +11,7 @@ export const dvaC02Exam2: ExamDefinition = {
   description: 'Intermediate practice with multi-service architectures and trade-off questions.',
   durationMinutes: 130,
   questionCount: 65,
+  passingScore: 720,
   difficulty: 'medium',
   questions: [...dvaC02Exam2Part1, ...dvaC02Exam2Part2, ...dvaC02Exam2Part3],
 };

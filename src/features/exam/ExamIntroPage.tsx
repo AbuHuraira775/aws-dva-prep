@@ -45,7 +45,7 @@ export function ExamIntroPage() {
   useEffect(() => {
     if (!exam || countdown === null) return;
     if (countdown === 0) {
-      beginExam(exam.questions);
+      beginExam(exam.questions, exam.durationMinutes);
       navigate(`/exams/${exam.id}/take`, { replace: true });
       return;
     }
@@ -118,17 +118,22 @@ export function ExamIntroPage() {
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-text-subtle">Duration</dt>
-                  <dd className="mt-1 font-medium">130 minutes</dd>
+                  <dd className="mt-1 font-medium">{exam.durationMinutes} minutes</dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-text-subtle">Questions</dt>
-                  <dd className="mt-1 font-medium">65 (50 scored + 15 unscored)</dd>
+                  <dd className="mt-1 font-medium">
+                    {exam.questionCount}
+                    {exam.questions.filter((q) => !q.isScored).length > 0
+                      ? ` (${exam.questions.filter((q) => q.isScored).length} scored + ${exam.questions.filter((q) => !q.isScored).length} unscored)`
+                      : ''}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-text-subtle">
                     Passing score
                   </dt>
-                  <dd className="mt-1 font-medium">720 / 1000 scaled</dd>
+                  <dd className="mt-1 font-medium">{exam.passingScore} / 1000 scaled</dd>
                 </div>
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-text-subtle">
@@ -138,8 +143,11 @@ export function ExamIntroPage() {
                 </div>
               </dl>
               <p className="mt-6 text-sm text-text-muted">
-                Unscored questions are not identified during the exam. There is no pause. Progress
-                autosaves so a refresh resumes with the correct remaining time.
+                {exam.questions.some((q) => !q.isScored)
+                  ? 'Unscored questions are not identified during the exam. '
+                  : ''}
+                There is no pause. Progress autosaves so a refresh resumes with the correct
+                remaining time.
               </p>
               <div className="mt-8 flex justify-end">
                 <Button onClick={() => setIntroStep(2)}>Continue</Button>

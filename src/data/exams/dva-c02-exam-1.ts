@@ -13,6 +13,7 @@ export const dvaC02Exam1: ExamDefinition = {
     'An unofficial practice exam with 65 original scenarios covering the four DVA-C02 domains.',
   durationMinutes: 130,
   questionCount: 65,
+  passingScore: 720,
   difficulty: 'easy',
   questions: [...exam1Part1, ...exam1Part2, ...exam1Part3],
 };

@@ -1,5 +1,6 @@
 import { parseSyllabusService } from '@/data/schemas';
 import type { ExamDomain } from '@/types/exam';
+import type { SyllabusTrack } from '@/types/syllabus';
 
 import { lambdaService } from './lambda';
 import { apiGatewayService } from './api-gateway';
@@ -42,6 +43,37 @@ import { cloudtrailService } from './cloudtrail';
 import { cloudfrontService } from './cloudfront';
 import { elbService } from './elb';
 import { vpcBasicsService } from './vpc-basics';
+
+import { aifAiConceptsService } from './aif-ai-concepts';
+import { aifMlLifecycleService } from './aif-ml-lifecycle';
+import { aifUseCasesService } from './aif-use-cases';
+import { aifGenaiConceptsService } from './aif-genai-concepts';
+import { aifGenaiLimitsService } from './aif-genai-limits';
+import { aifAwsGenaiInfraService } from './aif-aws-genai-infra';
+import { aifBedrockService } from './aif-bedrock';
+import { aifPromptEngineeringService } from './aif-prompt-engineering';
+import { aifRagFineTuningService } from './aif-rag-fine-tuning';
+import { aifModelEvaluationService } from './aif-model-evaluation';
+import { aifResponsibleAiService } from './aif-responsible-ai';
+import { aifTransparencyService } from './aif-transparency';
+import { aifSecurityGovernanceService } from './aif-security-governance';
+import { aifGuardrailsComplianceService } from './aif-guardrails-compliance';
+
+import { cbNosqlOverviewService } from './cb-nosql-overview';
+import { cbServicesService } from './cb-services';
+import { cbJsonKeysService } from './cb-json-keys';
+import { cbCapellaService } from './cb-capella';
+import { cbBucketsScopesService } from './cb-buckets-scopes';
+import { cbImportMemoryService } from './cb-import-memory';
+import { cbPythonConnectService } from './cb-python-connect';
+import { cbKvCrudService } from './cb-kv-crud';
+import { cbSdkExceptionsService } from './cb-sdk-exceptions';
+import { cbSqlplusplusService } from './cb-sqlplusplus';
+import { cbIndexesService } from './cb-indexes';
+import { cbQuerySdkService } from './cb-query-sdk';
+import { cbSubdocService } from './cb-subdoc';
+import { cbCasLockingService } from './cb-cas-locking';
+import { cbDurabilityVbucketsService } from './cb-durability-vbuckets';
 
 export { lambdaSlug } from './lambda';
 export { apiGatewaySlug } from './api-gateway';
@@ -127,6 +159,35 @@ export const SYLLABUS_SERVICES = [
   cloudfrontService,
   elbService,
   vpcBasicsService,
+  aifAiConceptsService,
+  aifMlLifecycleService,
+  aifUseCasesService,
+  aifGenaiConceptsService,
+  aifGenaiLimitsService,
+  aifAwsGenaiInfraService,
+  aifBedrockService,
+  aifPromptEngineeringService,
+  aifRagFineTuningService,
+  aifModelEvaluationService,
+  aifResponsibleAiService,
+  aifTransparencyService,
+  aifSecurityGovernanceService,
+  aifGuardrailsComplianceService,
+  cbNosqlOverviewService,
+  cbServicesService,
+  cbJsonKeysService,
+  cbCapellaService,
+  cbBucketsScopesService,
+  cbImportMemoryService,
+  cbPythonConnectService,
+  cbKvCrudService,
+  cbSdkExceptionsService,
+  cbSqlplusplusService,
+  cbIndexesService,
+  cbQuerySdkService,
+  cbSubdocService,
+  cbCasLockingService,
+  cbDurabilityVbucketsService,
 ].map((service) => parseSyllabusService(service));
 
 const servicesBySlug = new Map(SYLLABUS_SERVICES.map((service) => [service.slug, service]));
@@ -135,12 +196,19 @@ export function getServiceBySlug(slug: string) {
   return servicesBySlug.get(slug);
 }
 
-export function getServicesByDomain(domain: ExamDomain) {
-  return SYLLABUS_SERVICES.filter((service) => service.domain === domain);
+export function getServicesByTrack(track: SyllabusTrack) {
+  return SYLLABUS_SERVICES.filter((service) => service.track === track);
+}
+
+export function getServicesByDomain(domain: ExamDomain, track?: SyllabusTrack) {
+  return SYLLABUS_SERVICES.filter(
+    (service) => service.domain === domain && (track ? service.track === track : true),
+  );
 }
 
 export interface SyllabusComparisonTable {
   id: string;
+  track: SyllabusTrack;
   title: string;
   columns: readonly string[];
   rows: readonly (readonly string[])[];
@@ -149,6 +217,7 @@ export interface SyllabusComparisonTable {
 export const COMPARISON_TABLES = [
   {
     id: 'messaging',
+    track: 'dva',
     title: 'Queue, topic, event bus, or stream?',
     columns: ['Service', 'Delivery model', 'Ordering and replay', 'Choose when'],
     rows: [
@@ -180,6 +249,7 @@ export const COMPARISON_TABLES = [
   },
   {
     id: 'secrets',
+    track: 'dva',
     title: 'Secrets Manager vs. Parameter Store',
     columns: ['Service', 'Rotation', 'Value size', 'Choose when'],
     rows: [
@@ -199,6 +269,7 @@ export const COMPARISON_TABLES = [
   },
   {
     id: 'codedeploy-types',
+    track: 'dva',
     title: 'CodeDeploy by compute platform',
     columns: [
       'Compute platform',
@@ -235,6 +306,7 @@ export const COMPARISON_TABLES = [
   },
   {
     id: 'application-platforms',
+    track: 'dva',
     title: 'Elastic Beanstalk vs. ECS',
     columns: ['Platform', 'Deployment unit', 'Infrastructure control', 'Choose when'],
     rows: [
@@ -252,4 +324,136 @@ export const COMPARISON_TABLES = [
       ],
     ],
   },
+  {
+    id: 'aif-approach',
+    track: 'aif',
+    title: 'Build, buy, or prompt a foundation model?',
+    columns: ['Approach', 'What you control', 'Ops cost', 'Choose when'],
+    rows: [
+      [
+        'Prompt engineering',
+        'Instructions, examples, tools',
+        'Lowest',
+        'The base model already handles the task with good prompts.',
+      ],
+      [
+        'RAG',
+        'Retrieval corpus + prompt context',
+        'Medium',
+        'Answers must use private or changing knowledge.',
+      ],
+      [
+        'Fine-tuning',
+        'Task-specific model behavior',
+        'Higher',
+        'Style, format, or domain behavior must change permanently.',
+      ],
+      [
+        'Custom training',
+        'Full model and pipeline',
+        'Highest',
+        'You need a specialized model and own the ML lifecycle.',
+      ],
+    ],
+  },
+  {
+    id: 'aif-risk',
+    track: 'aif',
+    title: 'Responsible AI controls',
+    columns: ['Control', 'Purpose', 'Typical AWS aid', 'Choose when'],
+    rows: [
+      [
+        'Guardrails',
+        'Filter harmful or off-policy content',
+        'Amazon Bedrock Guardrails',
+        'User-facing GenAI needs content and topic limits.',
+      ],
+      [
+        'Human review',
+        'Catch uncertain or high-impact outputs',
+        'Workflow + audit trail',
+        'Business risk is high if the model is wrong.',
+      ],
+      [
+        'Data minimization',
+        'Reduce sensitive training/prompt data',
+        'IAM, encryption, redaction',
+        'Prompts or corpora may include PII or secrets.',
+      ],
+      [
+        'Explainability notes',
+        'Document why a decision was trusted',
+        'Evaluation reports + logging',
+        'Stakeholders need transparency for compliance.',
+      ],
+    ],
+  },
+  {
+    id: 'cb-data-model',
+    track: 'couchbase',
+    title: 'Cluster hierarchy vs. relational ideas',
+    columns: ['Couchbase', 'Closest relational idea', 'Notes', 'Choose when'],
+    rows: [
+      [
+        'Cluster',
+        'Database server fleet',
+        'Hosts services and buckets',
+        'You need a Capella or self-managed deployment unit.',
+      ],
+      [
+        'Bucket',
+        'Database',
+        'Holds scopes; memory/quota settings apply here',
+        'Separate major applications or tenancy boundaries.',
+      ],
+      [
+        'Scope',
+        'Schema',
+        'Logical grouping of collections',
+        'Organize related collections without new buckets.',
+      ],
+      [
+        'Collection',
+        'Table',
+        'Stores JSON documents with keys',
+        'Group documents that share a type or access pattern.',
+      ],
+    ],
+  },
+  {
+    id: 'cb-access',
+    track: 'couchbase',
+    title: 'KV vs SQL++ vs subdocument',
+    columns: ['API', 'Strength', 'Trade-off', 'Choose when'],
+    rows: [
+      [
+        'Key/Value',
+        'Fast point lookups and mutations',
+        'Needs the document key',
+        'You already know the key and need low latency.',
+      ],
+      [
+        'SQL++ / N1QL',
+        'Flexible query and joins',
+        'Needs indexes for performance',
+        'You filter or join without knowing every key.',
+      ],
+      [
+        'Subdocument',
+        'Mutate nested fields efficiently',
+        'Path must exist or be creatable',
+        'You only need part of a large document.',
+      ],
+      [
+        'CAS / locking',
+        'Safe concurrent updates',
+        'Retries required on conflict',
+        'Multiple writers may update the same document.',
+      ],
+    ],
+  },
 ] as const satisfies readonly SyllabusComparisonTable[];
+
+export function getComparisonTables(track: SyllabusTrack) {
+  return COMPARISON_TABLES.filter((table) => table.track === track);
+}

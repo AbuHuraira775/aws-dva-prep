@@ -7,9 +7,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { TableOfContents } from '@/components/syllabus/TableOfContents';
 import { getQuestionsByService } from '@/data/exams';
-import { getServiceBySlug, SYLLABUS_SERVICES } from '@/data/syllabus';
-import { DOMAIN_LABELS } from '@/lib/domains';
+import { getServiceBySlug, getServicesByTrack } from '@/data/syllabus';
+import { DOMAIN_LABELS, SYLLABUS_TRACK_META } from '@/lib/domains';
 import { selectStudiedServices, useProgressStore } from '@/stores/progressStore';
+import { useUiStore } from '@/stores/uiStore';
 
 const TOC = [
   { id: 'what-is-it', title: 'What is it?' },
@@ -27,6 +28,7 @@ export function ServiceDetailPage() {
   const service = getServiceBySlug(serviceSlug);
   const studied = useProgressStore(selectStudiedServices);
   const toggleStudied = useProgressStore((s) => s.toggleStudied);
+  const setSyllabusTrack = useUiStore((s) => s.setSyllabusTrack);
   const [activeId, setActiveId] = useState<string>('what-is-it');
 
   const practice = useMemo(
@@ -34,10 +36,15 @@ export function ServiceDetailPage() {
     [service],
   );
 
-  const index = SYLLABUS_SERVICES.findIndex((s) => s.slug === serviceSlug);
-  const prev = index > 0 ? SYLLABUS_SERVICES[index - 1] : undefined;
+  const trackServices = service ? getServicesByTrack(service.track) : [];
+  const index = trackServices.findIndex((s) => s.slug === serviceSlug);
+  const prev = index > 0 ? trackServices[index - 1] : undefined;
   const next =
-    index >= 0 && index < SYLLABUS_SERVICES.length - 1 ? SYLLABUS_SERVICES[index + 1] : undefined;
+    index >= 0 && index < trackServices.length - 1 ? trackServices[index + 1] : undefined;
+
+  useEffect(() => {
+    if (service) setSyllabusTrack(service.track);
+  }, [service, setSyllabusTrack]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -74,6 +81,7 @@ export function ServiceDetailPage() {
     <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_220px]">
       <article>
         <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Badge tone="primary">{SYLLABUS_TRACK_META[service.track].label}</Badge>
           <Badge tone="muted">{DOMAIN_LABELS[service.domain]}</Badge>
           {service.likelyDvaC03 && <Badge tone="aws">Likely in DVA-C03</Badge>}
         </div>

@@ -13,6 +13,7 @@ export const dvaC03Exam1: ExamDefinition = {
     'Unofficial prediction of DVA-C03 content: 65 original scenarios emphasizing Lambda SnapStart and Powertools, EventBridge Pipes and Scheduler, Step Functions, CDK and SAM, ECS and ECR, AppConfig, Application Signals and OpenTelemetry, Bedrock, and IAM Identity Center. Not an official AWS exam.',
   durationMinutes: 130,
   questionCount: 65,
+  passingScore: 720,
   difficulty: 'medium',
   unofficial: true,
   questions: [...dvaC03Exam1Part1, ...dvaC03Exam1Part2, ...dvaC03Exam1Part3],

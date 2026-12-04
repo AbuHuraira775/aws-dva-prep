@@ -1,5 +1,7 @@
 import type { ExamDomain } from '@/types/exam';
 
+export type SyllabusTrack = 'dva' | 'aif' | 'couchbase';
+
 export interface SyllabusSection {
   id: string;
   title: string;
@@ -7,7 +9,7 @@ export interface SyllabusSection {
 }
 
 export interface SyllabusCodeSnippet {
-  language: 'typescript' | 'bash' | 'yaml' | 'json';
+  language: 'typescript' | 'bash' | 'yaml' | 'json' | 'python';
   label: string;
   code: string;
 }
@@ -23,6 +25,7 @@ export interface ExamVerdict {
 export interface SyllabusService {
   slug: string;
   name: string;
+  track: SyllabusTrack;
   domain: ExamDomain;
   shortDescription: string;
   likelyDvaC03?: boolean;

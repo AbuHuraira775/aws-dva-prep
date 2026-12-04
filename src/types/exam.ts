@@ -1,6 +1,28 @@
-export type ExamSeries = 'dva-c02' | 'dva-c03';
+export type ExamSeries =
+  | 'dva-c02'
+  | 'dva-c03'
+  | 'aif-c01'
+  | 'aif-c01-predicted'
+  | 'cb130py'
+  | 'cb130py-predicted';
 
-export type ExamDomain = 'development' | 'security' | 'deployment' | 'troubleshooting';
+export type DvaDomain = 'development' | 'security' | 'deployment' | 'troubleshooting';
+
+export type AifDomain =
+  | 'ai-ml-fundamentals'
+  | 'genai-fundamentals'
+  | 'foundation-models'
+  | 'responsible-ai'
+  | 'ai-security';
+
+export type CouchbaseDomain =
+  | 'couchbase-overview'
+  | 'capella-setup'
+  | 'python-sdk'
+  | 'sqlplusplus'
+  | 'advanced-access';
+
+export type ExamDomain = DvaDomain | AifDomain | CouchbaseDomain;
 
 export type QuestionType = 'single' | 'multiple';
 
@@ -39,6 +61,7 @@ export interface ExamDefinition {
   description: string;
   durationMinutes: number;
   questionCount: number;
+  passingScore: number;
   difficulty: Difficulty;
   unofficial?: boolean;
   questions: Question[];

@@ -13,6 +13,7 @@ export const dvaC03Exam3: ExamDefinition = {
     'Hardest unofficial prediction of DVA-C03 content: 65 original scenarios emphasizing Amazon Bedrock basics, modern serverless (Lambda SnapStart, Step Functions, EventBridge Pipes), IAM Identity Center, and advanced CDK and SAM. Not an official AWS exam.',
   durationMinutes: 130,
   questionCount: 65,
+  passingScore: 720,
   difficulty: 'hard',
   unofficial: true,
   questions: [...dvaC03Exam3Part1, ...dvaC03Exam3Part2, ...dvaC03Exam3Part3],

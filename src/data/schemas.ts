@@ -7,6 +7,16 @@ export const examDomainSchema = z.enum([
   'security',
   'deployment',
   'troubleshooting',
+  'ai-ml-fundamentals',
+  'genai-fundamentals',
+  'foundation-models',
+  'responsible-ai',
+  'ai-security',
+  'couchbase-overview',
+  'capella-setup',
+  'python-sdk',
+  'sqlplusplus',
+  'advanced-access',
 ]);
 
 export const questionOptionSchema = z.object({
@@ -82,15 +92,23 @@ export const questionSchema = z
 export const examDefinitionSchema = z
   .object({
     id: z.string().min(1),
-    series: z.enum(['dva-c02', 'dva-c03']),
+    series: z.enum([
+      'dva-c02',
+      'dva-c03',
+      'aif-c01',
+      'aif-c01-predicted',
+      'cb130py',
+      'cb130py-predicted',
+    ]),
     title: z.string().min(1),
     code: z.string().min(1),
     description: z.string().min(1),
-    durationMinutes: z.literal(130),
-    questionCount: z.literal(65),
+    durationMinutes: z.number().int().positive(),
+    questionCount: z.number().int().positive(),
+    passingScore: z.number().int().min(100).max(1000),
     difficulty: z.enum(['easy', 'medium', 'hard']),
     unofficial: z.boolean().optional(),
-    questions: z.array(questionSchema).length(65),
+    questions: z.array(questionSchema).min(1),
   })
   .superRefine((exam, ctx) => {
     if (exam.questions.length !== exam.questionCount) {
@@ -129,9 +147,12 @@ export const examVerdictSchema = z.object({
   verdict: z.string().min(1),
 });
 
+export const syllabusTrackSchema = z.enum(['dva', 'aif', 'couchbase']);
+
 export const syllabusServiceSchema = z.object({
   slug: z.string().min(1),
   name: z.string().min(1),
+  track: syllabusTrackSchema.default('dva'),
   domain: examDomainSchema,
   shortDescription: z.string().min(1),
   likelyDvaC03: z.boolean().optional(),
@@ -145,7 +166,7 @@ export const syllabusServiceSchema = z.object({
     cannotDo: z.array(z.string().min(1)).min(1),
     examVerdict: examVerdictSchema,
     snippet: z.object({
-      language: z.enum(['typescript', 'bash', 'yaml', 'json']),
+      language: z.enum(['typescript', 'bash', 'yaml', 'json', 'python']),
       label: z.string().min(1),
       code: z.string().min(1),
     }),

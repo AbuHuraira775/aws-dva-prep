@@ -1,8 +1,8 @@
 # DVA Prep
 
-Original practice exams and a NestJS-inspired syllabus for **AWS Certified Developer – Associate (DVA-C02)**, plus unofficial predicted **DVA-C03** coverage.
+Original practice exams and a NestJS-inspired syllabus for **AWS Certified Developer – Associate (DVA-C02)**, plus unofficial predicted **DVA-C03**, **AWS Certified AI Practitioner (AIF-C01)**, and **Couchbase Associate Python Developer (CB130py)** practice.
 
-> **Disclaimer:** Not affiliated with Amazon Web Services. Original practice content. Results are simulations only and are not official exam scores.
+> **Disclaimer:** Not affiliated with Amazon Web Services or Couchbase. Original practice content. Results are simulations only and are not official exam scores.
 
 ## Quick start
 
@@ -27,12 +27,13 @@ Open the printed local URL (typically `http://localhost:5173`).
 
 ## Features
 
-- 6 full-length exams (3× DVA-C02, 3× unofficial DVA-C03) · 65 questions · 130 minutes
+- 6 course tracks / 18 exams: DVA dumps+predicted, AIF-C01 dumps+predicted, CB130py dumps+predicted
 - AWS-style launch flow: overview → checklist → agreement → tutorial → countdown
 - Timed exam UI with palette, flagging, keyboard shortcuts, autosave/resume via `endsAt`
 - Scaled scoring (100–1000), domain bars, answer review with per-option explanations
-- Docs-style syllabus (41 services), Ctrl+K search, comparison cheat sheets
-- Study checklist with streaks and recommended next topic
+- Docs-style syllabus for DVA, AIF-C01, and CB130py tracks, Ctrl+K search, comparison cheat sheets
+- Study checklist per track with streaks and recommended next topic
+- Light theme by default, with dark/light toggle
 
 ## Architecture
 
@@ -54,7 +55,7 @@ src/
   components/    UI, layout, exam, syllabus, charts
   features/      Route-level pages
   stores/        examStore, historyStore, progressStore, uiStore
-  data/exams/    6 exams (parts + assembly)
+  data/exams/    18 exams across 6 dumps/predicted tracks (parts + assembly)
   data/syllabus/ Service lessons + comparisons
   lib/           Pure scoring, shuffle, time helpers
   tests/         Vitest suites
@@ -71,10 +72,14 @@ src/
 
 ## Exam groups
 
-| Group                                  | Exams                                         |
-| -------------------------------------- | --------------------------------------------- |
-| DVA-C02 – Past Exam Pattern Practice   | Exam 1 (easy), Exam 2 (medium), Exam 3 (hard) |
-| DVA-C03 – Predicted Exams (Unofficial) | Exam 1–3 (banner: not affiliated with AWS)    |
+| Group | Exams |
+| --- | --- |
+| DVA-C02 – Past Exam Pattern Practice | Exam 1–3 |
+| DVA-C03 – Predicted Exams (Unofficial) | Exam 1–3 |
+| AIF-C01 – Past Exam Pattern Practice | Exam 1–3 (65 Q / 90 min) |
+| AIF-C01 – Predicted Exams (Unofficial) | Predicted Exam 1–3 |
+| CB130py – Past Exam Pattern Practice | Exam 1–3 (40 Q / 60 min) |
+| CB130py – Predicted Exams (Unofficial) | Predicted Exam 1–3 |
 
 ## Stack
 
@@ -82,4 +87,4 @@ Vite · React 18 · TypeScript (strict + `noUncheckedIndexedAccess`) · Zustand 
 
 ## License / trademark
 
-AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. DVA Prep is an independent study project.
+AWS, Couchbase, and related marks are trademarks of their respective owners. DVA Prep is an independent study project.

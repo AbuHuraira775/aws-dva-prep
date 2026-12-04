@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { getAllQuestions } from '@/data/exams';
 import { SYLLABUS_SERVICES } from '@/data/syllabus';
+import { SYLLABUS_TRACK_META } from '@/lib/domains';
 import { selectSearchOpen, useUiStore } from '@/stores/uiStore';
 
 function scoreMatch(query: string, text: string): number {
@@ -55,6 +56,7 @@ export function SearchModal() {
         id: service.slug,
         title: service.name,
         subtitle: service.shortDescription,
+        trackLabel: SYLLABUS_TRACK_META[service.track].label,
         href: `/syllabus/${service.slug}`,
         score: 1,
       }));
@@ -65,11 +67,13 @@ export function SearchModal() {
       id: service.slug,
       title: service.name,
       subtitle: service.shortDescription,
+      trackLabel: SYLLABUS_TRACK_META[service.track].label,
       href: `/syllabus/${service.slug}`,
       score: Math.max(
         scoreMatch(query, service.name),
         scoreMatch(query, service.slug),
         scoreMatch(query, service.shortDescription),
+        scoreMatch(query, SYLLABUS_TRACK_META[service.track].label),
       ),
     }));
 
@@ -79,6 +83,7 @@ export function SearchModal() {
         id: question.id,
         title: `Q${question.number} · ${question.examId}`,
         subtitle: question.stem.slice(0, 120),
+        trackLabel: '',
         href: `/exams/${question.examId}/intro`,
         score: Math.max(
           scoreMatch(query, question.stem),
@@ -139,7 +144,10 @@ export function SearchModal() {
                 }}
               >
                 <span className="text-sm font-semibold text-text">{item.title}</span>
-                <span className="line-clamp-2 text-xs text-text-muted">{item.subtitle}</span>
+                <span className="line-clamp-2 text-xs text-text-muted">
+                  {item.type === 'service' ? `${item.trackLabel} · ` : ''}
+                  {item.subtitle}
+                </span>
               </button>
             </li>
           ))}

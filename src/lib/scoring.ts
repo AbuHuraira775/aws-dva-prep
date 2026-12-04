@@ -1,5 +1,12 @@
 import { DOMAIN_ORDER, PASSING_SCORE } from '@/lib/domains';
-import type { AttemptAnswer, DomainScore, ExamAttempt, OptionId, Question } from '@/types/exam';
+import type {
+  AttemptAnswer,
+  DomainScore,
+  ExamAttempt,
+  ExamDomain,
+  OptionId,
+  Question,
+} from '@/types/exam';
 
 export function arraysEqualAsSets(a: readonly string[], b: readonly string[]): boolean {
   if (a.length !== b.length) return false;
@@ -25,32 +32,40 @@ export function calculateScaledScore(correctScored: number, totalScored: number)
   return 100 + Math.round(ratio * 900);
 }
 
-export function isPassingScore(scaledScore: number): boolean {
-  return scaledScore >= PASSING_SCORE;
+export function isPassingScore(scaledScore: number, passingScore = PASSING_SCORE): boolean {
+  return scaledScore >= passingScore;
 }
 
 export function buildDomainScores(
   questions: readonly Question[],
   answers: Readonly<Record<string, AttemptAnswer>>,
+  domainOrder: readonly ExamDomain[] = DOMAIN_ORDER,
 ): DomainScore[] {
-  return DOMAIN_ORDER.map((domain) => {
-    const domainQuestions = questions.filter((q) => q.domain === domain && q.isScored);
-    const total = domainQuestions.length;
-    const correct = domainQuestions.filter((q) => {
-      const answer = answers[q.id];
-      if (!answer) return false;
-      return isAnswerCorrect(q, answer.selectedOptionIds);
-    }).length;
-    const percentage = total === 0 ? 0 : Math.round((correct / total) * 100);
+  const order =
+    domainOrder.length > 0
+      ? domainOrder
+      : [...new Set(questions.map((q) => q.domain))];
 
-    return {
-      domain,
-      correct,
-      total,
-      percentage,
-      label: percentage >= 70 ? ('Strong' as const) : ('Needs work' as const),
-    };
-  });
+  return order
+    .map((domain) => {
+      const domainQuestions = questions.filter((q) => q.domain === domain && q.isScored);
+      const total = domainQuestions.length;
+      const correct = domainQuestions.filter((q) => {
+        const answer = answers[q.id];
+        if (!answer) return false;
+        return isAnswerCorrect(q, answer.selectedOptionIds);
+      }).length;
+      const percentage = total === 0 ? 0 : Math.round((correct / total) * 100);
+
+      return {
+        domain,
+        correct,
+        total,
+        percentage,
+        label: percentage >= 70 ? ('Strong' as const) : ('Needs work' as const),
+      };
+    })
+    .filter((score) => score.total > 0);
 }
 
 export interface ScoreSummaryInput {
@@ -63,6 +78,8 @@ export interface ScoreSummaryInput {
   questionOrder: string[];
   questions: Question[];
   answers: Record<string, AttemptAnswer>;
+  passingScore?: number;
+  domainOrder?: readonly ExamDomain[];
 }
 
 export function scoreAttempt(input: ScoreSummaryInput): ExamAttempt {
@@ -97,6 +114,7 @@ export function scoreAttempt(input: ScoreSummaryInput): ExamAttempt {
   }
 
   const scaledScore = calculateScaledScore(correctScored, totalScored);
+  const passingScore = input.passingScore ?? PASSING_SCORE;
 
   return {
     id: input.attemptId,
@@ -117,13 +135,13 @@ export function scoreAttempt(input: ScoreSummaryInput): ExamAttempt {
       };
     }),
     scaledScore,
-    passed: isPassingScore(scaledScore),
+    passed: isPassingScore(scaledScore, passingScore),
     correctScored,
     totalScored,
     correctCount,
     incorrectCount,
     unansweredCount,
-    domainScores: buildDomainScores(input.questions, input.answers),
+    domainScores: buildDomainScores(input.questions, input.answers, input.domainOrder),
     questionOrder: input.questionOrder,
   };
 }

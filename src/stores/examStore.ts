@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { EXAM_DURATION_MINUTES } from '@/lib/domains';
+import { getExamById } from '@/data/exams';
+import {
+  EXAM_DURATION_MINUTES,
+  getDefaultPassingScore,
+  getDomainOrderForSeries,
+} from '@/lib/domains';
 import { shuffleOptionOrder, shuffleQuestionIds } from '@/lib/shuffle';
 import { scoreAttempt } from '@/lib/scoring';
 import { addMinutes, elapsedMs, nowIso } from '@/lib/time';
@@ -26,7 +31,7 @@ interface ExamStoreState {
   toggleChecklist: (key: keyof typeof DEFAULT_CHECKLIST) => void;
   setAgreementAccepted: (accepted: boolean) => void;
   setTutorialStep: (step: number) => void;
-  beginExam: (questions: Question[]) => string;
+  beginExam: (questions: Question[], durationMinutes?: number) => string;
   selectSingle: (questionId: string, optionId: OptionId) => void;
   toggleMultiple: (questionId: string, optionId: OptionId, limit: number) => void;
   toggleFlag: (questionId: string) => void;
@@ -108,13 +113,13 @@ export const useExamStore = create<ExamStoreState>()(
         set({ session: { ...session, tutorialStep } });
       },
 
-      beginExam: (questions) => {
+      beginExam: (questions, durationMinutes = EXAM_DURATION_MINUTES) => {
         const session = get().session;
         if (!session) throw new Error('No exam session');
 
         const attemptId = session.attemptId || crypto.randomUUID();
         const startedAt = nowIso();
-        const endsAt = addMinutes(startedAt, EXAM_DURATION_MINUTES);
+        const endsAt = addMinutes(startedAt, durationMinutes);
         const questionOrder = shuffleQuestionIds(
           questions.map((q) => q.id),
           attemptId,
@@ -247,6 +252,7 @@ export const useExamStore = create<ExamStoreState>()(
         const session = get().session;
         if (!session) return null;
 
+        const exam = getExamById(session.examId);
         const submittedAt = nowIso();
         const attempt = scoreAttempt({
           attemptId: session.attemptId,
@@ -258,6 +264,10 @@ export const useExamStore = create<ExamStoreState>()(
           questionOrder: session.questionOrder,
           questions,
           answers: session.answers,
+          passingScore:
+            exam?.passingScore ??
+            (exam ? getDefaultPassingScore(exam.series) : undefined),
+          domainOrder: exam ? getDomainOrderForSeries(exam.series) : undefined,
         });
 
         set({

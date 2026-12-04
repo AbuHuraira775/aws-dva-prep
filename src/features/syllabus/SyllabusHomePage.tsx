@@ -1,30 +1,46 @@
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/Badge';
 import { Callout } from '@/components/ui/Callout';
-import { DOMAIN_LABELS, DOMAIN_ORDER, DOMAIN_WEIGHTS } from '@/lib/domains';
-import { getServicesByDomain, SYLLABUS_SERVICES } from '@/data/syllabus';
+import { TrackSwitcher } from '@/components/syllabus/TrackSwitcher';
+import {
+  DOMAIN_LABELS,
+  DOMAIN_WEIGHTS,
+  getDomainOrderForTrack,
+  SYLLABUS_TRACK_META,
+} from '@/lib/domains';
+import { getServicesByDomain, getServicesByTrack } from '@/data/syllabus';
 import { selectStudiedServices, useProgressStore } from '@/stores/progressStore';
+import { selectSyllabusTrack, useUiStore } from '@/stores/uiStore';
 
 export function SyllabusHomePage() {
   const studied = useProgressStore(selectStudiedServices);
-  const progress = Math.round((studied.length / SYLLABUS_SERVICES.length) * 100);
+  const track = useUiStore(selectSyllabusTrack);
+  const trackServices = getServicesByTrack(track);
+  const domains = getDomainOrderForTrack(track);
+  const meta = SYLLABUS_TRACK_META[track];
+  const studiedInTrack = trackServices.filter((service) => studied.includes(service.slug)).length;
+  const progress = Math.round((studiedInTrack / Math.max(trackServices.length, 1)) * 100);
 
   return (
     <div>
       <Badge tone="primary" className="mb-3">
         Docs-style syllabus
       </Badge>
-      <h1 className="text-3xl font-bold sm:text-4xl">AWS services for DVA</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">{meta.label} syllabus</h1>
       <p className="mt-3 max-w-2xl text-text-muted">
-        Study by exam domain with NestJS-inspired docs pages: capabilities, limitations, exam
-        verdicts, and practice links. Mark services as studied to track progress.
+        {meta.blurb} Study by domain with capabilities, limitations, exam verdicts, and practice
+        links. Mark topics as studied to track progress.
       </p>
+
+      <div className="mt-6">
+        <TrackSwitcher />
+      </div>
 
       <div className="mt-6 card p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="font-medium text-text">Syllabus progress</span>
+          <span className="font-medium text-text">{meta.label} progress</span>
           <span className="text-text-muted">
-            {studied.length}/{SYLLABUS_SERVICES.length} · {progress}%
+            {studiedInTrack}/{trackServices.length} · {progress}%
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-border">
@@ -36,13 +52,13 @@ export function SyllabusHomePage() {
       </div>
 
       <Callout tone="hint" title="How to use this section">
-        Open a service, read the Exam Verdict card first if you are short on time, then drill into
-        limitations and practice questions. Use Ctrl+K to jump anywhere.
+        Switch tracks above for DVA, AIF-C01, or CB130py. Open a topic, read the Exam Verdict card
+        first if you are short on time, then drill into limitations and practice questions.
       </Callout>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {DOMAIN_ORDER.map((domain) => {
-          const services = getServicesByDomain(domain);
+        {domains.map((domain) => {
+          const services = getServicesByDomain(domain, track);
           const studiedCount = services.filter((s) => studied.includes(s.slug)).length;
           return (
             <section key={domain} className="card p-5">

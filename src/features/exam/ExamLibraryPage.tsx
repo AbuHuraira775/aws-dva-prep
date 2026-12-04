@@ -1,4 +1,4 @@
-import { EXAM_CATALOG } from '@/data/exams/catalog';
+import { COURSE_GROUPS, EXAM_CATALOG } from '@/data/exams/catalog';
 import { ExamCard, type ExamCardStatus } from '@/components/exam/ExamCard';
 import { Badge } from '@/components/ui/Badge';
 import { selectExamSession, useExamStore } from '@/stores/examStore';
@@ -22,19 +22,7 @@ export function ExamLibraryPage() {
   const attempts = useHistoryStore(selectAttempts);
   const getBestScore = useHistoryStore((s) => s.getBestScore);
 
-  const groups = [
-    {
-      title: 'DVA-C02 – Past Exam Pattern Practice',
-      description: 'Official-blueprint aligned practice with gradually increasing difficulty.',
-      exams: EXAM_CATALOG.filter((e) => e.series === 'dva-c02'),
-    },
-    {
-      title: 'DVA-C03 – Predicted Exams (Unofficial)',
-      description: 'Unofficial prediction – not affiliated with AWS.',
-      exams: EXAM_CATALOG.filter((e) => e.series === 'dva-c03'),
-      unofficial: true,
-    },
-  ] as const;
+  const totalQuestions = EXAM_CATALOG.reduce((sum, exam) => sum + exam.questionCount, 0);
 
   return (
     <div className="container-page py-10 sm:py-14">
@@ -42,54 +30,60 @@ export function ExamLibraryPage() {
         <Badge tone="primary" className="mb-3">
           Exam library
         </Badge>
-        <h1 className="text-3xl font-bold sm:text-4xl">Practice exams</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl">Practice courses</h1>
         <p className="mt-3 text-text-muted">
-          Six full-length exams · 65 questions · 130 minutes · AWS-style launch flow. Progress
-          autosaves if you refresh.
+          {COURSE_GROUPS.length} courses · {EXAM_CATALOG.length} exams · {totalQuestions} questions.
+          AWS-style launch flow with autosave if you refresh.
         </p>
       </div>
 
       <div className="space-y-12">
-        {groups.map((group) => (
-          <section key={group.title}>
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-semibold">{group.title}</h2>
-                <p className="mt-1 text-sm text-text-muted">{group.description}</p>
+        {COURSE_GROUPS.map((course) => {
+          const exams = EXAM_CATALOG.filter((exam) => exam.series === course.id);
+          if (exams.length === 0) return null;
+
+          return (
+            <section key={course.id}>
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <Badge tone="muted">{course.provider}</Badge>
+                    {course.tier && <Badge tone="primary">{course.tier}</Badge>}
+                    {course.unofficial && <Badge tone="aws">Unofficial</Badge>}
+                  </div>
+                  <h2 className="text-xl font-semibold">{course.title}</h2>
+                  <p className="mt-1 text-sm text-text-muted">{course.description}</p>
+                </div>
               </div>
-              {'unofficial' in group && group.unofficial && (
-                <Badge tone="aws">Unofficial prediction</Badge>
+
+              {course.unofficial && (
+                <div className="mb-5 rounded-xl border border-[rgba(255,153,0,0.35)] bg-[rgba(255,153,0,0.08)] px-4 py-3 text-sm text-text">
+                  Unofficial practice – not affiliated with {course.provider}. For learning only.
+                </div>
               )}
-            </div>
 
-            {'unofficial' in group && group.unofficial && (
-              <div className="mb-5 rounded-xl border border-[rgba(255,153,0,0.35)] bg-[rgba(255,153,0,0.08)] px-4 py-3 text-sm text-text">
-                Unofficial prediction – not affiliated with AWS. These exams emphasize likely newer
-                developer topics and are for practice only.
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {exams.map((exam) => {
+                  const examAttempts = attempts.filter((a) => a.examId === exam.id);
+                  return (
+                    <ExamCard
+                      key={exam.id}
+                      exam={exam}
+                      bestScore={getBestScore(exam.id)}
+                      attempts={examAttempts.length}
+                      status={resolveStatus(
+                        exam.id,
+                        session?.examId,
+                        session?.status,
+                        examAttempts.length,
+                      )}
+                    />
+                  );
+                })}
               </div>
-            )}
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {group.exams.map((exam) => {
-                const examAttempts = attempts.filter((a) => a.examId === exam.id);
-                return (
-                  <ExamCard
-                    key={exam.id}
-                    exam={exam}
-                    bestScore={getBestScore(exam.id)}
-                    attempts={examAttempts.length}
-                    status={resolveStatus(
-                      exam.id,
-                      session?.examId,
-                      session?.status,
-                      examAttempts.length,
-                    )}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        ))}
+            </section>
+          );
+        })}
       </div>
     </div>
   );

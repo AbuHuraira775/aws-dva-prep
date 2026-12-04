@@ -15,12 +15,12 @@ export function Footer() {
         <div className="space-y-4">
           <Logo />
           <p className="max-w-md text-sm leading-relaxed text-text-muted">
-            Original practice content for AWS Certified Developer – Associate (DVA-C02) and
-            predicted DVA-C03. Built for developers who want confident, exam-ready preparation.
+            Original practice content for AWS DVA-C02/C03, AWS AI Practitioner (AIF-C01), and
+            Couchbase Associate Python Developer (CB130py).
           </p>
           <p className="text-xs text-text-subtle">
-            Not affiliated with Amazon Web Services. AWS and related marks are trademarks of
-            Amazon.com, Inc. or its affiliates.
+            Not affiliated with Amazon Web Services or Couchbase. AWS, Couchbase, and related marks
+            are trademarks of their respective owners.
           </p>
         </div>
 
@@ -43,10 +43,10 @@ export function Footer() {
           <div>
             <h2 className="mb-3 text-sm font-semibold text-text">Exam focus</h2>
             <ul className="space-y-2 text-sm text-text-muted">
-              <li>DVA-C02 practice</li>
-              <li>DVA-C03 predicted</li>
+              <li>DVA-C02 / DVA-C03</li>
+              <li>AIF-C01 AI Practitioner</li>
+              <li>CB130py Couchbase</li>
               <li>40+ AWS services</li>
-              <li>4 exam domains</li>
             </ul>
           </div>
         </div>

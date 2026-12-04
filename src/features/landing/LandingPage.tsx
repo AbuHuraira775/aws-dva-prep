@@ -14,10 +14,10 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
 const stats = [
-  { label: 'Practice exams', value: '6' },
-  { label: 'Questions', value: '390' },
+  { label: 'Course tracks', value: '6' },
+  { label: 'Practice exams', value: '18' },
+  { label: 'Questions', value: '1,020' },
   { label: 'AWS services', value: '40+' },
-  { label: 'Exam domains', value: '4' },
 ] as const;
 
 const features = [
@@ -25,7 +25,7 @@ const features = [
     icon: ClipboardCheck,
     title: 'AWS-style exam flow',
     description:
-      'Overview, checklist, candidate agreement, tutorial, and a timed 65-question session that behaves like the real Pearson VUE experience.',
+      'Overview, checklist, candidate agreement, tutorial, and timed sessions that behave like a real proctored exam experience.',
   },
   {
     icon: BookOpen,
@@ -41,9 +41,9 @@ const features = [
   },
   {
     icon: Brain,
-    title: 'DVA-C03 predictions',
+    title: 'Dumps + predicted papers',
     description:
-      'Unofficial predicted exams covering SnapStart, EventBridge Pipes, CDK/SAM, containers, AppConfig, observability, and Bedrock basics.',
+      'Each course track includes 3 past-pattern dump exams and 3 unofficial predicted/guess exams.',
   },
   {
     icon: Search,
@@ -78,7 +78,7 @@ export function LandingPage() {
           >
             <motion.div variants={fadeUp} transition={{ duration: 0.35 }}>
               <Badge tone="primary" className="mb-6 px-3 py-1 text-xs uppercase tracking-wider">
-                AWS Developer Associate
+                Multi-cert practice
               </Badge>
             </motion.div>
 
@@ -89,7 +89,7 @@ export function LandingPage() {
             >
               <span className="block text-primary">DVA Prep</span>
               <span className="mt-3 block text-[0.72em] font-semibold text-text">
-                Pass AWS DVA-C02 with confidence
+                Practice for DVA, AI Practitioner, and Couchbase
               </span>
             </motion.h1>
 
@@ -98,8 +98,9 @@ export function LandingPage() {
               transition={{ duration: 0.4 }}
               className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-text-muted sm:text-lg"
             >
-              Original scenario-based practice exams, a NestJS-inspired syllabus, and study tools
-              built for the DVA-C02 — plus unofficial predicted DVA-C03 coverage.
+              Original scenario-based practice exams and study tools for AWS DVA-C02/C03, AWS
+              Certified AI Practitioner (AIF-C01), and Couchbase Associate Python Developer
+              (CB130py).
             </motion.p>
 
             <motion.div
@@ -124,7 +125,7 @@ export function LandingPage() {
               className="mt-6 inline-flex items-center gap-2 text-sm text-text-subtle"
             >
               <Sparkles className="h-4 w-4 text-primary" aria-hidden />
-              Not affiliated with AWS · Original practice content
+              Not affiliated with AWS or Couchbase · Original practice content
             </motion.p>
           </motion.div>
         </div>
@@ -153,8 +154,8 @@ export function LandingPage() {
             Everything you need to study like the exam
           </h2>
           <p className="mt-4 text-text-muted">
-            Timed sessions, domain-weighted score reports, and service deep-dives that map directly
-            to what the DVA exam actually tests.
+            Timed sessions, domain score reports, and a DVA-focused syllabus that turns every miss
+            into a clear next study step.
           </p>
         </div>
 
@@ -183,8 +184,8 @@ export function LandingPage() {
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold sm:text-3xl">Ready when you are</h2>
             <p className="mt-3 text-text-muted">
-              Launch a full 130-minute practice exam or browse the syllabus by domain. Your progress
-              saves automatically.
+              Launch a practice exam from any course or browse the DVA syllabus by domain. Your
+              progress saves automatically.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

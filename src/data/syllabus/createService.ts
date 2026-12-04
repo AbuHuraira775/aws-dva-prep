@@ -1,10 +1,16 @@
 import type { ExamDomain } from '@/types/exam';
-import type { ExamVerdict, SyllabusCodeSnippet, SyllabusService } from '@/types/syllabus';
+import type {
+  ExamVerdict,
+  SyllabusCodeSnippet,
+  SyllabusService,
+  SyllabusTrack,
+} from '@/types/syllabus';
 
 interface CreateServiceInput {
   slug: string;
   name: string;
   domain: ExamDomain;
+  track?: SyllabusTrack;
   shortDescription: string;
   likelyDvaC03?: boolean;
   officialDocsUrl: string;
@@ -23,6 +29,7 @@ export function createService(input: CreateServiceInput): SyllabusService {
   return {
     slug: input.slug,
     name: input.name,
+    track: input.track ?? 'dva',
     domain: input.domain,
     shortDescription: input.shortDescription,
     likelyDvaC03: input.likelyDvaC03,

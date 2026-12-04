@@ -55,6 +55,7 @@ export const dvaC02Exam3: ExamDefinition = {
   description: 'Advanced DVA-C02 scenarios emphasizing cost, operations, and subtle distractors.',
   durationMinutes: 130,
   questionCount: 65,
+  passingScore: 720,
   difficulty: 'hard',
   questions,
 };

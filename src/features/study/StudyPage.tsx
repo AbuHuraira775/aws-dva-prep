@@ -3,10 +3,16 @@ import { Link } from 'react-router-dom';
 import { Flame, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { DOMAIN_LABELS, DOMAIN_ORDER } from '@/lib/domains';
-import { getServicesByDomain, SYLLABUS_SERVICES } from '@/data/syllabus';
+import { TrackSwitcher } from '@/components/syllabus/TrackSwitcher';
+import {
+  DOMAIN_LABELS,
+  getDomainOrderForTrack,
+  SYLLABUS_TRACK_META,
+} from '@/lib/domains';
+import { getServicesByDomain, getServicesByTrack } from '@/data/syllabus';
 import { selectAttempts, useHistoryStore } from '@/stores/historyStore';
 import { selectCustomTasks, selectStudiedServices, useProgressStore } from '@/stores/progressStore';
+import { selectSyllabusTrack, useUiStore } from '@/stores/uiStore';
 import type { ExamDomain } from '@/types/exam';
 
 type StudyFilter = 'all' | 'pending' | 'done';
@@ -20,6 +26,10 @@ export function StudyPage() {
   const deleteCustomTask = useProgressStore((s) => s.deleteCustomTask);
   const getStreak = useProgressStore((s) => s.getStreak);
   const attempts = useHistoryStore(selectAttempts);
+  const track = useUiStore(selectSyllabusTrack);
+  const domains = getDomainOrderForTrack(track);
+  const trackServices = getServicesByTrack(track);
+  const trackMeta = SYLLABUS_TRACK_META[track];
 
   const [filter, setFilter] = useState<StudyFilter>('all');
   const [newTask, setNewTask] = useState('');
@@ -29,7 +39,7 @@ export function StudyPage() {
   const streak = getStreak();
 
   const recommended = useMemo(() => {
-    const domainAverages = DOMAIN_ORDER.map((domain) => {
+    const domainAverages = domains.map((domain) => {
       const values = attempts
         .map((attempt) => attempt.domainScores.find((d) => d.domain === domain)?.percentage)
         .filter((value): value is number => typeof value === 'number');
@@ -38,20 +48,20 @@ export function StudyPage() {
       return { domain, average };
     }).sort((a, b) => a.average - b.average);
 
-    const weakest = domainAverages[0]?.domain ?? 'development';
+    const weakest = domainAverages[0]?.domain ?? domains[0]!;
     const nextService =
-      getServicesByDomain(weakest).find((service) => !studied.includes(service.slug)) ??
-      SYLLABUS_SERVICES.find((service) => !studied.includes(service.slug));
+      getServicesByDomain(weakest, track).find((service) => !studied.includes(service.slug)) ??
+      trackServices.find((service) => !studied.includes(service.slug));
 
     return { weakest, nextService };
-  }, [attempts, studied]);
+  }, [attempts, studied, domains, track, trackServices]);
 
-  const overallDone = studied.length;
-  const overallTotal = SYLLABUS_SERVICES.length;
-  const overallPct = Math.round((overallDone / overallTotal) * 100);
+  const overallDone = trackServices.filter((service) => studied.includes(service.slug)).length;
+  const overallTotal = trackServices.length;
+  const overallPct = Math.round((overallDone / Math.max(overallTotal, 1)) * 100);
 
-  const domainProgress = DOMAIN_ORDER.map((domain) => {
-    const services = getServicesByDomain(domain);
+  const domainProgress = domains.map((domain) => {
+    const services = getServicesByDomain(domain, track);
     const done = services.filter((service) => studied.includes(service.slug)).length;
     return {
       domain,
@@ -63,7 +73,7 @@ export function StudyPage() {
       }),
       done,
       total: services.length,
-      pct: Math.round((done / services.length) * 100),
+      pct: services.length === 0 ? 0 : Math.round((done / services.length) * 100),
     };
   });
 
@@ -82,7 +92,8 @@ export function StudyPage() {
           </Badge>
           <h1 className="text-3xl font-bold sm:text-4xl">Study plan</h1>
           <p className="mt-2 max-w-2xl text-text-muted">
-            Track syllabus topics, custom tasks, and your streak. Progress persists in this browser.
+            Track {trackMeta.label} syllabus topics, custom tasks, and your streak. Progress
+            persists in this browser.
           </p>
         </div>
         <div className="card flex items-center gap-3 px-4 py-3">
@@ -96,10 +107,14 @@ export function StudyPage() {
         </div>
       </div>
 
+      <div className="mb-6">
+        <TrackSwitcher />
+      </div>
+
       <div className="mb-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="card p-5">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-semibold">Overall syllabus</span>
+            <span className="font-semibold">{trackMeta.label} syllabus</span>
             <span className="text-text-muted">
               {overallDone}/{overallTotal} · {overallPct}%
             </span>

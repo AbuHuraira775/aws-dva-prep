@@ -1,26 +1,32 @@
 import { NavLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
-import { DOMAIN_LABELS, DOMAIN_ORDER } from '@/lib/domains';
+import { TrackSwitcher } from '@/components/syllabus/TrackSwitcher';
+import { DOMAIN_LABELS, getDomainOrderForTrack } from '@/lib/domains';
 import { getServicesByDomain } from '@/data/syllabus';
 import { cn } from '@/lib/cn';
-import { selectSidebarOpen, useUiStore } from '@/stores/uiStore';
+import { selectSidebarOpen, selectSyllabusTrack, useUiStore } from '@/stores/uiStore';
 import type { ExamDomain } from '@/types/exam';
+import type { SyllabusTrack } from '@/types/syllabus';
 
 export function SyllabusSidebar() {
   const sidebarOpen = useUiStore(selectSidebarOpen);
-  const [openDomains, setOpenDomains] = useState<Record<ExamDomain, boolean>>({
-    development: true,
-    security: true,
-    deployment: true,
-    troubleshooting: true,
-  });
+  const track = useUiStore(selectSyllabusTrack);
+  const domains = getDomainOrderForTrack(track);
+  const [closedDomains, setClosedDomains] = useState<Partial<Record<ExamDomain, boolean>>>({});
+  const [trackedTrack, setTrackedTrack] = useState<SyllabusTrack>(track);
+
+  if (track !== trackedTrack) {
+    setTrackedTrack(track);
+    setClosedDomains({});
+  }
 
   if (!sidebarOpen) return null;
 
   return (
-    <aside className="w-full shrink-0 border-b border-border lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:w-64 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:pr-4">
-      <div className="mb-4">
+    <aside className="w-full shrink-0 border-b border-border lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:pr-4">
+      <div className="mb-4 space-y-3">
+        <TrackSwitcher compact />
         <NavLink
           to="/syllabus"
           end
@@ -37,7 +43,7 @@ export function SyllabusSidebar() {
           to="/syllabus/comparisons"
           className={({ isActive }) =>
             cn(
-              'mt-1 block rounded-lg px-3 py-2 text-sm no-underline',
+              'block rounded-lg px-3 py-2 text-sm no-underline',
               isActive ? 'bg-primary-soft text-primary' : 'text-text-muted hover:bg-surface-hover',
             )
           }
@@ -46,15 +52,18 @@ export function SyllabusSidebar() {
         </NavLink>
       </div>
 
-      {DOMAIN_ORDER.map((domain) => {
-        const services = getServicesByDomain(domain);
-        const open = openDomains[domain];
+      {domains.map((domain) => {
+        const services = getServicesByDomain(domain, track);
+        if (services.length === 0) return null;
+        const open = !closedDomains[domain];
         return (
           <div key={domain} className="mb-3">
             <button
               type="button"
               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold tracking-wide text-text-subtle uppercase hover:bg-surface-hover"
-              onClick={() => setOpenDomains((s) => ({ ...s, [domain]: !s[domain] }))}
+              onClick={() =>
+                setClosedDomains((s) => ({ ...s, [domain]: !s[domain] }))
+              }
               aria-expanded={open}
             >
               {DOMAIN_LABELS[domain]}

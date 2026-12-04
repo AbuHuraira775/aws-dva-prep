@@ -35,21 +35,21 @@
   --bg-elevated: #ffffff;
   --surface: #ffffff;
   --surface-hover: #f3f3f6;
-  --border: #e4e4ea;
-  --border-strong: #d0d0d8;
-  --text: #15151a;
-  --text-muted: #52525b;
-  --text-subtle: #71717a;
-  --primary: #e0234e;
-  --primary-hover: #ff2d5f;
-  --primary-soft: rgba(224, 35, 78, 0.12);
+  --border: #111111;
+  --border-strong: #000000;
+  --text: #000000;
+  --text-muted: #111111;
+  --text-subtle: #1a1a1a;
+  --primary: #d1003a;
+  --primary-hover: #ff104f;
+  --primary-soft: rgba(209, 0, 58, 0.28);
   --aws: #ff9900;
   --success: #16a34a;
   --danger: #dc2626;
   --warning: #d97706;
   --info: #2563eb;
-  --focus: #e0234e;
-  --hero-glow: rgba(224, 35, 78, 0.18);
+  --focus: #d1003a;
+  --hero-glow: rgba(209, 0, 58, 0.32);
 }
 
 .dark {
@@ -62,16 +62,16 @@
   --text: #f4f4f5;
   --text-muted: #a1a1aa;
   --text-subtle: #71717a;
-  --primary: #e0234e;
-  --primary-hover: #ff2d5f;
-  --primary-soft: rgba(224, 35, 78, 0.16);
+  --primary: #ff2d5f;
+  --primary-hover: #ff4d75;
+  --primary-soft: rgba(255, 45, 95, 0.28);
   --aws: #ff9900;
   --success: #22c55e;
   --danger: #ef4444;
   --warning: #f59e0b;
   --info: #3b82f6;
   --focus: #ff2d5f;
-  --hero-glow: rgba(224, 35, 78, 0.28);
+  --hero-glow: rgba(255, 45, 95, 0.36);
 }
 
 @layer base {
@@ -119,19 +119,19 @@
   }
 
   .card {
-    @apply rounded-xl border border-border bg-surface transition-all duration-200;
+    @apply rounded-xl border-2 border-border bg-surface transition-all duration-200;
   }
 
   .card-hover {
-    @apply hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_12px_40px_-20px_rgba(224,35,78,0.35)];
+    @apply hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_12px_40px_-20px_rgba(209,0,58,0.45)];
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-primary bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-transparent px-5 py-2.5 text-sm font-semibold text-text transition-all duration-200 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-border bg-transparent px-5 py-2.5 text-sm font-semibold text-text transition-all duration-200 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ghost {

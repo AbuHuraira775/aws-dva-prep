@@ -109,12 +109,12 @@ export function LandingPage() {
               className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
             >
               <Link to="/exams" className="no-underline">
-                <Button variant="primary" className="min-w-[180px]">
+                <Button variant="primary" className="min-w-[180px] !px-5 !py-2.5">
                   Start an Exam
                 </Button>
               </Link>
               <Link to="/syllabus" className="no-underline">
-                <Button variant="secondary" className="min-w-[180px]">
+                <Button variant="secondary" className="min-w-[180px] !px-5 !py-2.5">
                   Browse Syllabus
                 </Button>
               </Link>

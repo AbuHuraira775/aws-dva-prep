@@ -28,13 +28,19 @@ export function QuestionPalette({
             type="button"
             onClick={() => onJump(index)}
             className={cn(
-              'relative h-10 rounded-lg border text-sm font-semibold transition-colors duration-200',
-              current && 'border-primary bg-primary-soft text-primary',
-              !current && answered && 'border-info/40 bg-info/10 text-info',
+              'relative h-10 rounded-full border text-sm font-medium transition-colors duration-200 focus-visible:outline-none',
+              current &&
+                !flagged &&
+                'border-primary bg-primary-soft text-primary',
+              flagged && 'border-warning bg-warning/10 text-warning',
               !current &&
+                !flagged &&
+                answered &&
+                'border-info/40 bg-info/10 text-info',
+              !current &&
+                !flagged &&
                 !answered &&
                 'border-border bg-bg text-text-muted hover:border-border-strong',
-              flagged && 'ring-2 ring-warning/70',
             )}
             aria-label={`Question ${index + 1}${answered ? ', answered' : ', unanswered'}${flagged ? ', flagged' : ''}${current ? ', current' : ''}`}
             aria-current={current ? 'true' : undefined}

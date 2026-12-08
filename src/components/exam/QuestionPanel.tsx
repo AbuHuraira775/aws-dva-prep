@@ -44,8 +44,15 @@ export function QuestionPanel({
   return (
     <div className="card p-5 sm:p-7">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm text-text-muted">
-          Question <span className="font-semibold text-text">{displayNumber}</span> of {total}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+          <span>
+            Question <span className="font-semibold text-text">{displayNumber}</span> of {total}
+          </span>
+          {question.type === 'multiple' && (
+            <span className="badge bg-info/10 text-info">
+              Select {question.requiredSelections === 2 ? 'two' : question.requiredSelections === 3 ? 'three' : question.requiredSelections}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -78,13 +85,6 @@ export function QuestionPanel({
           </button>
         </div>
       </div>
-
-      {question.type === 'multiple' && (
-        <div className="mb-4 rounded-xl border border-info/30 bg-info/10 px-4 py-3 text-sm text-info">
-          Choose {question.requiredSelections === 2 ? 'TWO' : 'THREE'} responses. Selecting more
-          than the limit is blocked.
-        </div>
-      )}
 
       <h2 className="text-base leading-relaxed font-medium text-text sm:text-lg">
         {question.stem}

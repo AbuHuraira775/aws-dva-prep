@@ -120,7 +120,7 @@ export function TakeExamPage() {
   }
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-bg">
+    <div className="relative flex h-screen flex-col overflow-hidden bg-bg">
       {isPaused && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-bg/90 p-4 backdrop-blur-sm">
           <div className="card w-full max-w-md p-6 text-center">
@@ -150,7 +150,7 @@ export function TakeExamPage() {
         </div>
       )}
 
-      <div className="sticky top-16 z-40 border-b border-border bg-bg/95 backdrop-blur">
+      <header className="shrink-0 border-b border-border bg-bg">
         <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
           <div>
             <div className="text-xs uppercase tracking-wide text-text-subtle">{exam.code}</div>
@@ -167,9 +167,9 @@ export function TakeExamPage() {
               remainingMsWhenPaused={session.remainingMsAtPause}
             />
             {isLive && (
-              <Button variant="ghost" className="px-3" onClick={() => pauseExam()}>
+              <Button variant="secondary" className="px-3" onClick={() => pauseExam()}>
                 <Pause className="h-4 w-4" />
-                Pause
+                Pause timer
               </Button>
             )}
             <Button variant="ghost" className="px-3" onClick={() => setPaletteOpen((v) => !v)}>
@@ -177,7 +177,7 @@ export function TakeExamPage() {
               Palette
             </Button>
             <Button
-              variant="secondary"
+              variant="primary"
               disabled={isPaused}
               onClick={() => {
                 enterReview();
@@ -188,60 +188,62 @@ export function TakeExamPage() {
             </Button>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[1fr_280px]">
-        <div>
-          <QuestionPanel
-            question={currentQuestion}
-            displayNumber={session.currentIndex + 1}
-            total={session.questionOrder.length}
-            answer={session.answers[currentQuestionId]}
-            onSelectSingle={(optionId: OptionId) => selectSingle(currentQuestionId, optionId)}
-            onToggleMultiple={(optionId: OptionId) =>
-              toggleMultiple(currentQuestionId, optionId, currentQuestion.requiredSelections)
-            }
-            onToggleFlag={() => toggleFlag(currentQuestionId)}
-          />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="container-page grid gap-6 py-6 lg:grid-cols-[1fr_280px]">
+          <div>
+            <QuestionPanel
+              question={currentQuestion}
+              displayNumber={session.currentIndex + 1}
+              total={session.questionOrder.length}
+              answer={session.answers[currentQuestionId]}
+              onSelectSingle={(optionId: OptionId) => selectSingle(currentQuestionId, optionId)}
+              onToggleMultiple={(optionId: OptionId) =>
+                toggleMultiple(currentQuestionId, optionId, currentQuestion.requiredSelections)
+              }
+              onToggleFlag={() => toggleFlag(currentQuestionId)}
+            />
 
-          <div className="mt-4 flex items-center justify-between">
-            <Button
-              variant="secondary"
-              onClick={goPrev}
-              disabled={isPaused || session.currentIndex === 0}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Previous
-            </Button>
-            <Button
-              variant="primary"
-              onClick={goNext}
-              disabled={isPaused || session.currentIndex >= session.questionOrder.length - 1}
-            >
-              Next
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            <div className="mt-4 flex items-center justify-between">
+              <Button
+                variant="secondary"
+                onClick={goPrev}
+                disabled={isPaused || session.currentIndex === 0}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </Button>
+              <Button
+                variant="primary"
+                onClick={goNext}
+                disabled={isPaused || session.currentIndex >= session.questionOrder.length - 1}
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <aside className={`card h-fit p-4 ${paletteOpen ? 'block' : 'hidden lg:block'}`}>
-          <h2 className="mb-3 text-sm font-semibold">Question palette</h2>
-          <QuestionPalette
-            questionOrder={session.questionOrder}
-            currentIndex={session.currentIndex}
-            answers={session.answers}
-            onJump={setCurrentIndex}
-          />
-          <p className="mt-4 text-xs text-text-subtle">
-            Shortcuts: 1–5 / A–E select · N/P navigate · F flag · R review
-          </p>
-          <p className="mt-2 text-xs text-text-subtle">
-            Pause freezes the timer. Resume anytime from here or the exam library.
-          </p>
-          <Link to="/exams" className="mt-4 inline-block text-xs" onClick={() => pauseExam()}>
-            Leave &amp; save progress
-          </Link>
-        </aside>
+          <aside className={`card h-fit p-4 ${paletteOpen ? 'block' : 'hidden lg:block'}`}>
+            <h2 className="mb-3 text-sm font-medium">Question palette</h2>
+            <QuestionPalette
+              questionOrder={session.questionOrder}
+              currentIndex={session.currentIndex}
+              answers={session.answers}
+              onJump={setCurrentIndex}
+            />
+            <p className="mt-4 text-xs text-text-subtle">
+              Shortcuts: 1–5 / A–E select · N/P navigate · F flag · R review
+            </p>
+            <p className="mt-2 text-xs text-text-subtle">
+              Pause freezes the timer. Resume anytime from here or the exam library.
+            </p>
+            <Link to="/exams" className="mt-4 inline-block text-xs" onClick={() => pauseExam()}>
+              Leave &amp; save progress
+            </Link>
+          </aside>
+        </div>
       </div>
     </div>
   );

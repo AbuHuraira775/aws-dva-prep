@@ -171,6 +171,38 @@ export function ResultsPage() {
           </div>
         </div>
 
+        {(filter !== 'all' || mistakesOnly) && (
+          <div className="mb-5 rounded-xl border border-border bg-surface p-4">
+            <p className="mb-3 text-sm text-text-muted">
+              {mistakesOnly
+                ? 'Mistake'
+                : filter === 'correct'
+                  ? 'Correct'
+                  : filter === 'incorrect'
+                    ? 'Incorrect'
+                    : filter === 'unanswered'
+                      ? 'Unanswered'
+                      : 'Flagged'}{' '}
+              question numbers ({rows.length})
+            </p>
+            {rows.length === 0 ? (
+              <p className="text-sm text-text-subtle">No questions in this filter.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {rows.map(({ index }) => (
+                  <a
+                    key={index}
+                    href={`#result-q-${index + 1}`}
+                    className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-border px-2.5 text-sm font-medium text-text no-underline hover:border-primary hover:text-primary"
+                  >
+                    {index + 1}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="space-y-4">
           {rows.map(({ index, question, answer, correct, unanswered }) => {
             const selected = new Set(answer?.selectedOptionIds ?? []);
@@ -179,7 +211,7 @@ export function ResultsPage() {
             const bookmarked = bookmarks.includes(question.id);
 
             return (
-              <article key={question.id} className="card p-5">
+              <article id={`result-q-${index + 1}`} key={question.id} className="card scroll-mt-24 p-5">
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-text-muted">Q{index + 1}</span>

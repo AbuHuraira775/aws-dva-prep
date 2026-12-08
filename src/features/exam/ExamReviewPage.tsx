@@ -59,6 +59,7 @@ export function ExamReviewPage() {
   };
 
   return (
+    <div className="h-full overflow-y-auto">
     <div className="container-page py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -169,6 +170,7 @@ export function ExamReviewPage() {
           <p>All questions have an answer. Submit your exam for scoring?</p>
         )}
       </Modal>
+    </div>
     </div>
   );
 }

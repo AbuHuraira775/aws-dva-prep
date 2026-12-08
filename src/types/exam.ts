@@ -102,7 +102,12 @@ export interface ExamAttempt {
   questionOrder: string[];
 }
 
-export type ExamSessionStatus = 'idle' | 'in_progress' | 'reviewing' | 'submitted';
+export type ExamSessionStatus =
+  | 'idle'
+  | 'in_progress'
+  | 'paused'
+  | 'reviewing'
+  | 'submitted';
 
 export interface ActiveExamSession {
   attemptId: string;
@@ -110,6 +115,8 @@ export interface ActiveExamSession {
   status: ExamSessionStatus;
   startedAt: string;
   endsAt: string;
+  /** Frozen remaining time while status is `paused`. */
+  remainingMsAtPause?: number | null;
   currentIndex: number;
   questionOrder: string[];
   answers: Record<string, AttemptAnswer>;

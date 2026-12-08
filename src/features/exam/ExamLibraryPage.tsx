@@ -10,7 +10,13 @@ function resolveStatus(
   activeStatus: string | undefined,
   attemptCount: number,
 ): ExamCardStatus {
-  if (activeExamId === examId && (activeStatus === 'in_progress' || activeStatus === 'reviewing')) {
+  if (activeExamId === examId && activeStatus === 'paused') {
+    return 'paused';
+  }
+  if (
+    activeExamId === examId &&
+    (activeStatus === 'in_progress' || activeStatus === 'reviewing')
+  ) {
     return 'in_progress';
   }
   if (attemptCount > 0) return 'completed';

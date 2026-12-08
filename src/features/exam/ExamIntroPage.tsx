@@ -146,8 +146,8 @@ export function ExamIntroPage() {
                 {exam.questions.some((q) => !q.isScored)
                   ? 'Unscored questions are not identified during the exam. '
                   : ''}
-                There is no pause. Progress autosaves so a refresh resumes with the correct
-                remaining time.
+                You can pause anytime; remaining time freezes until you resume. Progress also
+                autosaves across refresh.
               </p>
               <div className="mt-8 flex justify-end">
                 <Button onClick={() => setIntroStep(2)}>Continue</Button>
@@ -172,7 +172,7 @@ export function ExamIntroPage() {
                     ['quiet', 'I am in a quiet environment free from distractions'],
                     ['noNotes', 'I will not use notes, documentation, or another device'],
                     ['internet', 'My internet connection is stable'],
-                    ['timer', 'I understand the timer cannot be paused'],
+                    ['timer', 'I understand I can pause and resume with remaining time preserved'],
                   ] as const
                 ).map(([key, label]) => (
                   <li key={key}>
@@ -274,9 +274,9 @@ export function ExamIntroPage() {
                       <Timer className="h-5 w-5 text-primary" /> Timer & ending
                     </div>
                     <p className="text-sm text-text-muted">
-                      The countdown is based on an end timestamp and survives refresh. There is no
-                      pause. End Exam opens a review screen; when time hits zero the exam submits
-                      automatically. Shortcuts: N/P navigate, R open review,{' '}
+                      The countdown survives refresh. Pause freezes remaining time so you can leave
+                      and resume later. End Exam opens a review screen; when time hits zero the exam
+                      submits automatically. Shortcuts: N/P navigate, R open review,{' '}
                       <Keyboard className="inline h-3.5 w-3.5" /> Grid opens palette.
                     </p>
                     <div className="inline-flex items-center gap-2 text-sm text-text">

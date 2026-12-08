@@ -8,7 +8,7 @@ import {
 } from '@/lib/domains';
 import { shuffleOptionOrder, shuffleQuestionIds } from '@/lib/shuffle';
 import { scoreAttempt } from '@/lib/scoring';
-import { addMinutes, elapsedMs, nowIso } from '@/lib/time';
+import { addMinutes, addMs, elapsedMs, msUntil, nowIso } from '@/lib/time';
 import type {
   ActiveExamSession,
   AttemptAnswer,
@@ -40,6 +40,8 @@ interface ExamStoreState {
   goPrev: () => void;
   enterReview: () => void;
   resumeTaking: () => void;
+  pauseExam: () => void;
+  resumeExam: () => void;
   submitExam: (questions: Question[]) => ExamAttempt | null;
   clearSession: () => void;
   getRemainingEndsAt: () => string | null;
@@ -73,6 +75,7 @@ export const useExamStore = create<ExamStoreState>()(
             status: 'idle',
             startedAt: '',
             endsAt: '',
+            remainingMsAtPause: null,
             currentIndex: 0,
             questionOrder: [],
             answers: {},
@@ -141,6 +144,7 @@ export const useExamStore = create<ExamStoreState>()(
             status: 'in_progress',
             startedAt,
             endsAt,
+            remainingMsAtPause: null,
             currentIndex: 0,
             questionOrder,
             answers,
@@ -245,7 +249,41 @@ export const useExamStore = create<ExamStoreState>()(
       resumeTaking: () => {
         const session = get().session;
         if (!session) return;
-        set({ session: { ...session, status: 'in_progress' } });
+        if (session.status === 'paused') {
+          get().resumeExam();
+          return;
+        }
+        set({ session: { ...session, status: 'in_progress', remainingMsAtPause: null } });
+      },
+
+      pauseExam: () => {
+        const session = get().session;
+        if (!session || session.status !== 'in_progress') return;
+        set({
+          session: {
+            ...session,
+            status: 'paused',
+            remainingMsAtPause: msUntil(session.endsAt),
+          },
+        });
+      },
+
+      resumeExam: () => {
+        const session = get().session;
+        if (!session || session.status !== 'paused') return;
+        const remaining =
+          typeof session.remainingMsAtPause === 'number'
+            ? Math.max(0, session.remainingMsAtPause)
+            : msUntil(session.endsAt);
+        const now = nowIso();
+        set({
+          session: {
+            ...session,
+            status: 'in_progress',
+            endsAt: addMs(now, remaining),
+            remainingMsAtPause: null,
+          },
+        });
       },
 
       submitExam: (questions) => {

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import type { ExamCatalogEntry } from '@/data/exams/catalog';
 import { cn } from '@/lib/cn';
 
-export type ExamCardStatus = 'not_started' | 'in_progress' | 'completed';
+export type ExamCardStatus = 'not_started' | 'in_progress' | 'paused' | 'completed';
 
 interface ExamCardProps {
   exam: ExamCatalogEntry;
@@ -28,14 +28,16 @@ const difficultyLabel = {
 
 export function ExamCard({ exam, bestScore, attempts, status }: ExamCardProps) {
   const cta =
-    status === 'in_progress' ? 'Resume' : status === 'completed' ? 'Review / Retake' : 'Start';
+    status === 'in_progress' || status === 'paused'
+      ? 'Resume'
+      : status === 'completed'
+        ? 'Review / Retake'
+        : 'Start';
 
   const href =
-    status === 'in_progress'
+    status === 'in_progress' || status === 'paused'
       ? `/exams/${exam.id}/take`
-      : status === 'completed'
-        ? `/exams/${exam.id}/intro`
-        : `/exams/${exam.id}/intro`;
+      : `/exams/${exam.id}/intro`;
 
   return (
     <article className="card card-hover flex h-full flex-col p-5">
@@ -66,18 +68,19 @@ export function ExamCard({ exam, bestScore, attempts, status }: ExamCardProps) {
           className={cn(
             'text-xs font-semibold uppercase tracking-wide',
             status === 'completed' && 'text-success',
-            status === 'in_progress' && 'text-warning',
+            (status === 'in_progress' || status === 'paused') && 'text-warning',
             status === 'not_started' && 'text-text-subtle',
           )}
         >
           {status === 'not_started' && 'Not started'}
           {status === 'in_progress' && 'In progress'}
+          {status === 'paused' && 'Paused'}
           {status === 'completed' && 'Completed'}
         </span>
 
         <Link to={href} className="no-underline">
           <Button
-            variant={status === 'in_progress' ? 'secondary' : 'primary'}
+            variant={status === 'in_progress' || status === 'paused' ? 'secondary' : 'primary'}
           >
             {status === 'in_progress' ? (
               <RotateCcw className="h-4 w-4" />

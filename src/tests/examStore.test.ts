@@ -76,4 +76,28 @@ describe('examStore', () => {
     expect(attempt?.passed).toBe(true);
     expect(useExamStore.getState().session?.status).toBe('submitted');
   });
+
+  it('pauses and resumes without losing remaining time', () => {
+    useExamStore.getState().startIntro('exam-1');
+    useExamStore.getState().beginExam(sampleQuestions, 10);
+
+    const before = useExamStore.getState().session!;
+    const remainingBefore = new Date(before.endsAt).getTime() - Date.now();
+
+    useExamStore.getState().pauseExam();
+    const paused = useExamStore.getState().session!;
+    expect(paused.status).toBe('paused');
+    expect(paused.remainingMsAtPause).toBeGreaterThan(0);
+    expect(paused.remainingMsAtPause!).toBeLessThanOrEqual(remainingBefore + 50);
+
+    useExamStore.getState().selectSingle('q1', 'A');
+    expect(useExamStore.getState().session?.answers.q1.selectedOptionIds).toEqual([]);
+
+    useExamStore.getState().resumeExam();
+    const resumed = useExamStore.getState().session!;
+    expect(resumed.status).toBe('in_progress');
+    expect(resumed.remainingMsAtPause).toBeNull();
+    const remainingAfter = new Date(resumed.endsAt).getTime() - Date.now();
+    expect(Math.abs(remainingAfter - (paused.remainingMsAtPause ?? 0))).toBeLessThan(200);
+  });
 });

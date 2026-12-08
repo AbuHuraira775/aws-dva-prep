@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Grid3X3, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Grid3X3, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ExamTimer } from '@/components/exam/ExamTimer';
 import { QuestionPanel } from '@/components/exam/QuestionPanel';
 import { QuestionPalette } from '@/components/exam/QuestionPalette';
 import { Button } from '@/components/ui/Button';
 import { getExamById } from '@/data/exams';
 import { useHotkeys } from '@/hooks/useHotkeys';
+import { formatClock } from '@/lib/time';
 import { selectExamSession, useExamStore } from '@/stores/examStore';
 import { useHistoryStore } from '@/stores/historyStore';
 import type { OptionId } from '@/types/exam';
@@ -23,6 +24,8 @@ export function TakeExamPage() {
   const goNext = useExamStore((s) => s.goNext);
   const goPrev = useExamStore((s) => s.goPrev);
   const enterReview = useExamStore((s) => s.enterReview);
+  const pauseExam = useExamStore((s) => s.pauseExam);
+  const resumeExam = useExamStore((s) => s.resumeExam);
   const submitExam = useExamStore((s) => s.submitExam);
   const clearSession = useExamStore((s) => s.clearSession);
   const addAttempt = useHistoryStore((s) => s.addAttempt);
@@ -35,6 +38,8 @@ export function TakeExamPage() {
 
   const currentQuestionId = session?.questionOrder[session.currentIndex];
   const currentQuestion = currentQuestionId ? questionMap.get(currentQuestionId) : undefined;
+  const isPaused = session?.status === 'paused';
+  const isLive = session?.status === 'in_progress';
 
   const finalize = useCallback(() => {
     if (!exam || !session) return;
@@ -56,19 +61,20 @@ export function TakeExamPage() {
       navigate(`/exams/${exam.id}/review`, { replace: true });
       return;
     }
-    if (session.status !== 'in_progress') {
+    if (session.status !== 'in_progress' && session.status !== 'paused') {
       navigate(`/exams/${exam.id}/intro`, { replace: true });
     }
   }, [exam, navigate, session]);
 
   useEffect(() => {
+    if (!isLive) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, []);
+  }, [isLive]);
 
   const selectByIndex = useCallback(
     (index: number) => {
@@ -105,7 +111,7 @@ export function TakeExamPage() {
     [currentQuestionId, enterReview, examId, goNext, goPrev, navigate, selectByIndex, toggleFlag],
   );
 
-  useHotkeys(Boolean(session?.status === 'in_progress'), hotkeyMap);
+  useHotkeys(Boolean(isLive), hotkeyMap);
 
   if (!exam || !session || !currentQuestion || !currentQuestionId) {
     return (
@@ -114,7 +120,36 @@ export function TakeExamPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-bg">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-bg">
+      {isPaused && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-bg/90 p-4 backdrop-blur-sm">
+          <div className="card w-full max-w-md p-6 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+              <Pause className="h-5 w-5" aria-hidden />
+            </div>
+            <h2 className="text-xl font-semibold text-text">Exam paused</h2>
+            <p className="mt-2 text-sm text-text-muted">
+              Your answers and question position are saved. The timer is frozen at{' '}
+              <span className="font-mono font-semibold text-text">
+                {formatClock(session.remainingMsAtPause ?? 0)}
+              </span>
+              .
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+              <Button variant="primary" onClick={() => resumeExam()}>
+                <Play className="h-4 w-4" />
+                Resume exam
+              </Button>
+              <Link to="/exams" className="no-underline">
+                <Button variant="secondary" className="w-full">
+                  Back to library
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="sticky top-16 z-40 border-b border-border bg-bg/95 backdrop-blur">
         <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
           <div>
@@ -125,13 +160,25 @@ export function TakeExamPage() {
             <div className="text-sm text-text-muted">
               {session.currentIndex + 1} / {session.questionOrder.length}
             </div>
-            <ExamTimer endsAt={session.endsAt} onExpire={finalize} />
+            <ExamTimer
+              endsAt={session.endsAt}
+              onExpire={finalize}
+              paused={isPaused}
+              remainingMsWhenPaused={session.remainingMsAtPause}
+            />
+            {isLive && (
+              <Button variant="ghost" className="px-3" onClick={() => pauseExam()}>
+                <Pause className="h-4 w-4" />
+                Pause
+              </Button>
+            )}
             <Button variant="ghost" className="px-3" onClick={() => setPaletteOpen((v) => !v)}>
               <Grid3X3 className="h-4 w-4" />
               Palette
             </Button>
             <Button
               variant="secondary"
+              disabled={isPaused}
               onClick={() => {
                 enterReview();
                 navigate(`/exams/${exam.id}/review`);
@@ -158,14 +205,18 @@ export function TakeExamPage() {
           />
 
           <div className="mt-4 flex items-center justify-between">
-            <Button variant="secondary" onClick={goPrev} disabled={session.currentIndex === 0}>
+            <Button
+              variant="secondary"
+              onClick={goPrev}
+              disabled={isPaused || session.currentIndex === 0}
+            >
               <ChevronLeft className="h-4 w-4" />
               Previous
             </Button>
             <Button
               variant="primary"
               onClick={goNext}
-              disabled={session.currentIndex >= session.questionOrder.length - 1}
+              disabled={isPaused || session.currentIndex >= session.questionOrder.length - 1}
             >
               Next
               <ChevronRight className="h-4 w-4" />
@@ -184,8 +235,11 @@ export function TakeExamPage() {
           <p className="mt-4 text-xs text-text-subtle">
             Shortcuts: 1–5 / A–E select · N/P navigate · F flag · R review
           </p>
-          <Link to="/exams" className="mt-4 inline-block text-xs">
-            Leave exam library (progress saved)
+          <p className="mt-2 text-xs text-text-subtle">
+            Pause freezes the timer. Resume anytime from here or the exam library.
+          </p>
+          <Link to="/exams" className="mt-4 inline-block text-xs" onClick={() => pauseExam()}>
+            Leave &amp; save progress
           </Link>
         </aside>
       </div>

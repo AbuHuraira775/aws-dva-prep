@@ -8,6 +8,10 @@ export function addMinutes(iso: string, minutes: number): string {
   return date.toISOString();
 }
 
+export function addMs(iso: string, ms: number): string {
+  return new Date(new Date(iso).getTime() + ms).toISOString();
+}
+
 export function msUntil(endsAt: string, now = Date.now()): number {
   return Math.max(0, new Date(endsAt).getTime() - now);
 }

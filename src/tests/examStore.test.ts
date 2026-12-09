@@ -91,7 +91,8 @@ describe('examStore', () => {
     expect(paused.remainingMsAtPause!).toBeLessThanOrEqual(remainingBefore + 50);
 
     useExamStore.getState().selectSingle('q1', 'A');
-    expect(useExamStore.getState().session?.answers.q1?.selectedOptionIds).toEqual([]);
+    const pausedAnswer = useExamStore.getState().session?.answers['q1'];
+    expect(pausedAnswer?.selectedOptionIds ?? []).toEqual([]);
 
     useExamStore.getState().resumeExam();
     const resumed = useExamStore.getState().session!;
